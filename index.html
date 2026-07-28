@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="favicon.ico">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skyline | Premium Weather Forecast</title>
+
+  <!-- ============================================
+       GOOGLE FONTS - Poppins
+       ============================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- ============================================
+       FONT AWESOME ICONS
+       ============================================ -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- ============================================
+       OUR CUSTOM STYLESHEET
+       ============================================ -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================
+       ANIMATED WEATHER BACKGROUND LAYER
+       This div's class changes dynamically via JS
+       (sunny / cloudy / rain / snow / night)
+       ============================================ -->
+  <div class="weather-bg" id="weatherBg">
+    <div class="bg-gradient"></div>
+    <!-- Sun -->
+    <div class="sun" id="sunEl"><div class="sun-core"></div><div class="sun-rays"></div></div>
+    <!-- Moon -->
+    <div class="moon" id="moonEl"><div class="moon-crater c1"></div><div class="moon-crater c2"></div><div class="moon-crater c3"></div></div>
+    <!-- Stars (night) -->
+    <div class="stars" id="starsEl"></div>
+    <!-- Clouds -->
+    <div class="clouds" id="cloudsEl">
+      <div class="cloud cloud1"><i class="fa-solid fa-cloud"></i></div>
+      <div class="cloud cloud2"><i class="fa-solid fa-cloud"></i></div>
+      <div class="cloud cloud3"><i class="fa-solid fa-cloud"></i></div>
+    </div>
+    <!-- Rain -->
+    <div class="rain" id="rainEl"></div>
+    <!-- Snow -->
+    <div class="snow" id="snowEl"></div>
+  </div>
+
+  <!-- ============================================
+       MAIN APP WRAPPER
+       ============================================ -->
+  <div class="app-wrapper">
+
+    <!-- ========== TOP NAVBAR ========== -->
+    <header class="navbar fade-in">
+      <div class="brand">
+        <i class="fa-solid fa-cloud-sun-rain brand-icon"></i>
+        <span>Skyline</span>
+      </div>
+
+      <div class="navbar-actions">
+        <button class="icon-btn" id="unitToggleBtn" title="Toggle °C / °F">
+          <span id="unitLabel">°C</span>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark / Light Mode">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
+        </button>
+        <button class="icon-btn" id="refreshBtn" title="Refresh Weather">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========== SEARCH SECTION ========== -->
+    <section class="search-section slide-up">
+      <div class="search-box glass">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="cityInput" placeholder="Search for a city..." autocomplete="off" />
+        <button class="location-btn" id="locationBtn" title="Use Current Location">
+          <i class="fa-solid fa-location-crosshairs"></i>
+        </button>
+      </div>
+
+      <!-- Autocomplete / recent search suggestions -->
+      <div class="suggestions glass" id="suggestionsBox"></div>
+    </section>
+
+    <!-- ========== RECENT & FAVOURITE CITY CHIPS ========== -->
+    <section class="chips-section slide-up">
+      <div class="chips-row">
+        <span class="chips-label"><i class="fa-solid fa-clock-rotate-left"></i> Recent</span>
+        <div class="chips" id="recentChips"></div>
+      </div>
+      <div class="chips-row">
+        <span class="chips-label"><i class="fa-solid fa-star"></i> Favourites</span>
+        <div class="chips" id="favChips"></div>
+      </div>
+    </section>
+
+    <!-- ========== ERROR MESSAGE (hidden by default) ========== -->
+    <div class="error-box glass" id="errorBox">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span id="errorText">City not found. Please check the spelling and try again.</span>
+      <button id="errorCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- ========== LOADING SKELETON ========== -->
+    <div class="skeleton-wrapper" id="skeletonWrapper">
+      <div class="skeleton-card glass shimmer"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton-small glass shimmer"></div>
+        <div class="skeleton-small glass shimmer"></div>
+        <div class="skeleton-small glass shimmer"></div>
+        <div class="skeleton-small glass shimmer"></div>
+      </div>
+    </div>
+
+    <!-- ========== MAIN CONTENT (populated by JS) ========== -->
+    <main class="main-content" id="mainContent">
+
+      <!-- ---------- CURRENT WEATHER HERO CARD ---------- -->
+      <section class="current-card glass fade-in">
+        <button class="fav-btn" id="favBtn" title="Add to favourites">
+          <i class="fa-regular fa-star" id="favIcon"></i>
+        </button>
+
+        <div class="location-block">
+          <h1 id="cityName">--</h1>
+          <p id="countryName" class="country-text"><i class="fa-solid fa-earth-asia"></i> --</p>
+          <p id="dateTime" class="date-text">--</p>
+        </div>
+
+        <div class="temp-block">
+          <div class="weather-icon-wrap">
+            <img id="weatherIcon" src="" alt="weather icon" />
+          </div>
+          <div class="temp-main">
+            <h2 id="tempValue">--°</h2>
+            <p id="weatherDesc" class="desc-text">--</p>
+            <p id="feelsLike" class="feels-text">Feels like --°</p>
+          </div>
+        </div>
+
+        <div class="minmax-row">
+          <span><i class="fa-solid fa-temperature-arrow-up"></i> H: <b id="tempMax">--°</b></span>
+          <span><i class="fa-solid fa-temperature-arrow-down"></i> L: <b id="tempMin">--°</b></span>
+        </div>
+      </section>
+
+      <!-- ---------- WEATHER ALERTS ---------- -->
+      <section class="alert-card glass slide-up" id="alertCard" style="display:none;">
+        <i class="fa-solid fa-triangle-exclamation alert-icon"></i>
+        <div>
+          <h4 id="alertTitle">Weather Alert</h4>
+          <p id="alertDesc">--</p>
+        </div>
+      </section>
+
+      <!-- ---------- STATISTIC CARDS GRID ---------- -->
+      <section class="stats-grid">
+
+        <div class="stat-card glass hover-scale">
+          <div class="stat-header"><i class="fa-solid fa-droplet"></i><span>Humidity</span></div>
+          <h3 id="humidityValue">--%</h3>
+          <div class="progress-track">
+            <div class="progress-fill" id="humidityBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="stat-card glass hover-scale">
+          <div class="stat-header"><i class="fa-solid fa-wind"></i><span>Wind Speed</span></div>
+          <h3 id="windValue">-- km/h</h3>
+          <div class="compass-wrap">
+            <div class="compass">
+              <div class="compass-needle" id="windNeedle"></div>
+              <span class="compass-n">N</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card glass hover-scale">
+          <div class="stat-header"><i class="fa-solid fa-gauge"></i><span>Pressure</span></div>
+          <h3 id="pressureValue">-- hPa</h3>
+          <p class="stat-sub">Atmospheric Pressure</p>
+        </div>
+
+        <div class="stat-card glass hover-scale">
+          <div class="stat-header"><i class="fa-solid fa-eye"></i><span>Visibility</span></div>
+          <h3 id="visibilityValue">-- km</h3>
+          <p class="stat-sub">Visual Range</p>
+        </div>
+
+        <div class="stat-card glass hover-scale">
+          <div class="stat-header"><i class="fa-solid fa-sun"></i><span>UV Index</span></div>
+          <h3 id="uvValue">--</h3>
+          <p class="stat-sub" id="uvLabel">--</p>
+        </div>
+
+        <div class="stat-card glass hover-scale">
+          <div class="stat-header"><i class="fa-solid fa-smog"></i><span>Air Quality</span></div>
+          <h3 id="aqiValue">--</h3>
+          <p class="stat-sub" id="aqiLabel">--</p>
+        </div>
+
+        <div class="stat-card glass hover-scale">
+          <div class="stat-header"><i class="fa-solid fa-cloud-rain"></i><span>Chance of Rain</span></div>
+          <h3 id="popValue">--%</h3>
+          <p class="stat-sub">Next few hours</p>
+        </div>
+
+        <div class="stat-card glass hover-scale">
+          <div class="stat-header"><i class="fa-solid fa-temperature-half"></i><span>Feels Like</span></div>
+          <h3 id="feelsCardValue">--°</h3>
+          <p class="stat-sub">Real feel temperature</p>
+        </div>
+
+      </section>
+
+      <!-- ---------- SUNRISE / SUNSET ---------- -->
+      <section class="sun-card glass slide-up">
+        <div class="sun-item">
+          <i class="fa-solid fa-sun sun-item-icon rise"></i>
+          <div>
+            <p class="sun-label">Sunrise</p>
+            <h4 id="sunriseValue">--:--</h4>
+          </div>
+        </div>
+        <div class="sun-arc">
+          <svg viewBox="0 0 200 100" class="arc-svg">
+            <path d="M10,90 A90,90 0 0,1 190,90" fill="none" stroke-width="2" class="arc-path"/>
+            <circle cx="100" cy="40" r="6" class="arc-dot" id="arcDot"/>
+          </svg>
+        </div>
+        <div class="sun-item">
+          <i class="fa-solid fa-moon sun-item-icon set"></i>
+          <div>
+            <p class="sun-label">Sunset</p>
+            <h4 id="sunsetValue">--:--</h4>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- HOURLY FORECAST ---------- -->
+      <section class="forecast-section slide-up">
+        <h3 class="section-title"><i class="fa-solid fa-clock"></i> Hourly Forecast</h3>
+        <div class="hourly-scroll" id="hourlyScroll"></div>
+      </section>
+
+      <!-- ---------- 7 DAY FORECAST ---------- -->
+      <section class="forecast-section slide-up">
+        <h3 class="section-title"><i class="fa-solid fa-calendar-days"></i> 7-Day Forecast</h3>
+        <div class="daily-list" id="dailyList"></div>
+      </section>
+
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="app-footer">
+      <p>Built with <i class="fa-solid fa-heart"></i> using OpenWeatherMap API &mdash; Skyline Weather</p>
+    </footer>
+
+  </div>
+
+  <!-- ============================================
+       OUR CUSTOM JAVASCRIPT (loaded last for performance)
+       ============================================ -->
+  <script src="script.js"></script>
+</body>
+</html>
